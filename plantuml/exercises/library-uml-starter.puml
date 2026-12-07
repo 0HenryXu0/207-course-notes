@@ -27,19 +27,91 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
+abstract class Item {
+  - title : String
+  - catalogueNumber : String
+  + getTitle() : String
+  + getCatalogueNumber() : String
+}
+
+interface Borrowable {
+  + getLoanPeriodDays() : int
+}
+
+class Book {
+  + getLoanPeriodDays() : int
+}
+
+class DVD {
+  + getLoanPeriodDays() : int
+}
+
+class ReferenceOnlyItem
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + clearLateFee() : void
+}
+
+class Librarian {
+  + addItem(library : Library, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Library {
+  + logIn(memberNumber : String) : Member
+  + addItem(item : Item) : void
+  + borrow(member : Member, item : Borrowable) : Loan
+  + isOnLoan(item : Borrowable) : boolean
+  + placeHold(member : Member, item : Borrowable) : Hold
+}
+
+class Loan {
+  - dueDate : LocalDate
+  - returned : boolean
+  + isActive() : boolean
+}
+
+class Hold {
+  - placedOn : LocalDate
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceOnlyItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+Library -- Item : catalogues
+Library -- Member : registers
+Library -- Loan : tracks
+Library -- Hold : records
+Librarian ..> Library : adds items
+Librarian ..> Member : waives fees
+
+Member "1" -- "0..*" Loan
+Borrowable "1" -- "0..*" Loan
+Member "1" -- "0..*" Hold
+Borrowable "1" -- "0..*" Hold
+
+note right of Book : Loan period is 21 days
+note right of DVD : Loan period is 7 days
+@enduml
+
+' : add boxes for Book and DVD. What differs between them — a whole class,
 '       or just the value of a loan-period field?
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
+' : reference-only items cannot be borrowed at all. Decide how to say that
 '       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
 '       only some items realize?
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
+' : add Member and Librarian. What do they have in common? Add the common
 '       supertype if you think one is warranted.
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
+' : add whatever represents a hold, and connect it to the classes that need
 '       to know about it.
 
-' TODO: add the arrows between all of your types.
+' : add the arrows between all of your types.
 
 @enduml
